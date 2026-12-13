@@ -1,0 +1,81 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: VProfile.1m
+    folder: VProfile
+    interval: 1m
+    rules:
+      - uid: vprofile-down
+        title: VProfile Down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: up{job="vprofile-app"}
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: VProfile application is down
+        labels:
+          severity: critical
+
+      - uid: vprofile-http-unavailable
+        title: HTTP Availability
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: probe_success{job="vprofile-app"}
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: VProfile HTTP endpoint is unavailable
+        labels:
+          severity: critical

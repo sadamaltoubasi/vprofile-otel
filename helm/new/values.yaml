@@ -13,13 +13,13 @@ components:
     env:
       RABBITMQ_DEFAULT_USER: test
       RABBITMQ_DEFAULT_PASS: test
-  vpromc:
+  vprocache01:
     enabled: true
     image: memcached
     port: 11211
   vproapp:
     enabled: true
-    image: myrepo/vproapp:1.0
+    image: sadamaltoubasi/vprofile-otel-app:latest
     port: 8080
 serviceAccount:
   create: false

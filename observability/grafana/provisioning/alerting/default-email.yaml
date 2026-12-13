@@ -1,0 +1,17 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: vprofile-email
+    receivers:
+      - uid: vprofile-email-uid
+        type: email
+        settings:
+          addresses: sadamaltoubas@gmail.com
+
+policies:
+  - orgId: 1
+    receiver: vprofile-email
+    group_by:
+      - grafana_folder
+      - alertname

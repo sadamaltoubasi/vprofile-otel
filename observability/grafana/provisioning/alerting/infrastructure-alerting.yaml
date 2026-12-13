@@ -1,0 +1,122 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: VProfile.1m
+    folder: VProfile
+    interval: 1m
+    rules:
+
+      # High CPU
+      - uid: infrastructure-high-cpu
+        title: High CPU
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [80]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 5m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: High CPU usage detected
+        labels:
+          severity: warning
+
+      # Low Memory
+      - uid: infrastructure-low-memory
+        title: Low Memory
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: 100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [90]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 5m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: Memory usage is above 90%
+        labels:
+          severity: warning
+
+      # Low Disk
+      - uid: infrastructure-low-disk
+        title: Low Disk
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: 100 * (1 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}))
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [85]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 5m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: Disk usage is above 85%
+        labels:
+          severity: warning

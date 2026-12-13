@@ -1,0 +1,122 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: VProfile.1m
+    folder: VProfile
+    interval: 1m
+    rules:
+
+      # MySQL Down
+      - uid: services-mysql-down
+        title: MySQL Down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: up{job="mysql"}
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: MySQL exporter is down
+        labels:
+          severity: critical
+
+      # RabbitMQ Down
+      - uid: services-rabbitmq-down
+        title: RabbitMQ Down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: up{job="rabbitmq"}
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: RabbitMQ exporter is down
+        labels:
+          severity: critical
+
+      # Container Monitoring Down
+      - uid: services-container-monitoring-down
+        title: Container Monitoring Down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: vprofile-prometheus
+            model:
+              expr: up{job="cadvisor"}
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: cAdvisor monitoring is down
+        labels:
+          severity: critical
