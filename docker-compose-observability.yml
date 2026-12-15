@@ -1,0 +1,107 @@
+services:
+
+  prometheus:
+    image: prom/prometheus:v3.13.6-distroless
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: grafana
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/etc/grafana/dashboards:ro
+      - /etc/grafana/secrets/gmail_app_password:/etc/grafana/secrets/gmail_app_password:ro
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.13.1
+    container_name: node-exporter
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=172.19.0.1:9100
+    pid: host
+    network_mode: host
+    volumes:
+      - /:/host:ro,rslave
+    restart: unless-stopped
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    container_name: cadvisor
+    privileged: true
+    devices:
+      - /dev/kmsg:/dev/kmsg
+    volumes:
+      - /:/rootfs:ro,rslave
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.30.0
+    container_name: blackbox-exporter
+    command:
+      - --config.file=/etc/blackbox_exporter/config.yml
+    volumes:
+      - ./observability/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+
+  mysqld-exporter-permissions:
+    image: alpine:3.22
+    user: "0:0"
+    network_mode: none
+    command:
+      - sh
+      - -c
+      - chown 65534:65534 /config/.my.cnf && chmod 440 /config/.my.cnf
+    volumes:
+      - ./observability/.my.cnf:/config/.my.cnf
+    restart: "no"
+
+  mysqld-exporter:
+    image: prom/mysqld-exporter:v0.21.0
+    container_name: mysqld-exporter
+    command:
+      - --config.my-cnf=/etc/mysqld_exporter/.my.cnf
+    volumes:
+      - ./observability/.my.cnf:/etc/mysqld_exporter/.my.cnf:ro
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+    depends_on:
+      mysqld-exporter-permissions:
+        condition: service_completed_successfully
+
+volumes:
+  prometheus-data:
+    name: prometheus-data
+
+  grafana-data:
+    name: grafana-data

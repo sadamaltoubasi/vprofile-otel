@@ -1,0 +1,119 @@
+services:
+
+  vprodb:
+    image: sadamaltoubasi/vprofile-otel-db:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.db
+    container_name: vprodb
+    command: mysqld
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    ports:
+      - "3306:3306"
+    volumes:
+      - vprodb-data:/var/lib/mysql
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  vpromq01:
+    image: rabbitmq:3-management
+    container_name: vpromq01
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"
+    volumes:
+      - vpromq-data:/var/lib/rabbitmq
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  vprocache01:
+    image: memcached:latest
+    container_name: vprocache01
+    ports:
+      - "11211:11211"
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - perl
+        - -MIO::Socket::INET
+        - -e
+        - |
+          my $$s = IO::Socket::INET->new(
+            PeerAddr => "127.0.0.1",
+            PeerPort => 11211,
+            Proto => "tcp",
+            Timeout => 2
+          ) or exit 1;
+          $$s->autoflush(1);
+          print $$s "version\r\n";
+          my $$r = <$$s>;
+          exit(defined($$r) && $$r =~ /^VERSION / ? 0 : 1);
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+
+  app01:
+    image: sadamaltoubasi/vprofile-otel-app:latest
+    container_name: app01
+    command: ["catalina.sh", "run"]
+    depends_on:
+      - vprodb
+      - vpromq01
+      - vprocache01
+    ports:
+      - "8081:8080"
+    networks:
+      - vprofile-net
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --show-error
+        - http://127.0.0.1:8080/login
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+volumes:
+  vprodb-data:
+    name: vprofile-db-data
+
+  vpromq-data:
+    name: vprofile-rabbitmq-data
+
+networks:
+  vprofile-net:
+    name: vprofile-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.19.0.0/16
+          gateway: 172.19.0.1
+
