@@ -18,7 +18,7 @@ groups:
               to: 0
             datasourceUid: vprofile-prometheus
             model:
-              expr: up{job="mysql"}
+              expr: mysql_up{job="mysql"}
               instant: true
               refId: A
           - refId: C
