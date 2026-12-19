@@ -34,6 +34,33 @@ jobs:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
 
+  markdownlint:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: npm ci
+      - name: Run markdownlint
+        run: |
+          if ! npm ls markdownlint; then npm install; fi
+
+          ALL_DOCS=$(find . -type f -name '*.md' \
+            -not -path './.github/*' \
+            -not -path '*/node_modules/*' \
+            -not -path '*/_build/*' \
+            -not -path '*/deps/*' \
+            -not -path '*/Pods/*' \
+            -not -path '*/.expo/*' | sort)
+
+          for f in $ALL_DOCS; do
+            echo "$f"
+            npx --no -p markdownlint-cli markdownlint -c .markdownlint.yaml "$f" || exit 1
+          done
+
   yamllint:
     name: YAML lint
     runs-on: ubuntu-latest
