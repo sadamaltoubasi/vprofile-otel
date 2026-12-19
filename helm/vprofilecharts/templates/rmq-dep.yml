@@ -20,14 +20,14 @@ spec:
           containerPort: 5672        # منفذ البيانات الأساسي
         - name: http-port
           containerPort: 15672       # منفذ واجهة الإدارة
-        env: 
+        env:
 #        - name: RABBITMQ_DEFAULT_PASS
 #          valueFrom:
 #            secretKeyRef:
 #              name: app-secret
 #              key: rmq-pass
-         - name: RABBITMQ_DEFAULT_USER
-           value: "test"
+          - name: RABBITMQ_DEFAULT_USER
+            value: "test"
 
-         - name: RABBITMQ_DEFAULT_PASS
-           value: "test"
+          - name: RABBITMQ_DEFAULT_PASS
+            value: "test"

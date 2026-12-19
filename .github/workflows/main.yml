@@ -95,7 +95,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.PRINCIPAL_SECRET_NAME }}
           aws-region: ${{ env.AWS_REGION }}
-      
+
       - name: Get kube config file
         run: aws eks update-kubeconfig --region ${{ env.AWS_REGION }} --name ${{ env.EKS_CLUSTER }}
 
@@ -111,7 +111,7 @@ jobs:
             --set controller.service.annotations."service\.beta\.kubernetes\.io/aws-load-balancer-scheme"="internet-facing" \
             --wait \
             --timeout 5m
-            
+
       - name: Login to ECR and Create Secret
         run: |
           kubectl create secret docker-registry regcred \
@@ -119,7 +119,7 @@ jobs:
             --docker-username=AWS \
             --docker-password=$(aws ecr get-login-password --region ${{ env.AWS_REGION }}) \
             --dry-run=client -o yaml | kubectl apply -f -
-            
+
       - name: Deploy Helm
         uses: bitovi/github-actions-deploy-eks-helm@v1.2.8
         with:
@@ -129,4 +129,3 @@ jobs:
           namespace: default
           values: appimage=${{ secrets.REGISTRY }}/${{ env.ECR_REPOSITORY }},apptag=${{ github.run_number }}
           name: vprofile-stack
-

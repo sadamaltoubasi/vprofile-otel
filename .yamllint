@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 extends: default
 
-ignore-from-file: [.gitignore]
+ignore: |
+  .gitignore
+  helm/**/templates/**
+  helm/**/values.yaml
+  helm/**/Chart.yaml
 
 rules:
   document-start: disable
