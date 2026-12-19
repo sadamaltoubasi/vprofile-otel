@@ -20,12 +20,12 @@ on:
         type: string
       dockerhub_repo:
         description: Docker Hub repository
-        default: 'otel/demo'
+        default: 'sadamaltoubasi'
         required: false
         type: string
       ghcr_repo:
         description: GHCR repository
-        default: 'ghcr.io/open-telemetry/demo'
+        default: 'ghcr.io/sadamaltoubasi/demo'
         required: false
         type: string
     secrets:
@@ -38,6 +38,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
 
