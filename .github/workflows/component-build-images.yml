@@ -58,11 +58,11 @@ jobs:
       matrix:
         file_tag:
           - file: ./Dockerfile
-            tag_suffix: vprofile
+            tag_suffix: vprofile-otel-app
             context: ./
             setup-qemu: true
           - file: ./Dockerfile.db
-            tag_suffix: ad
+            tag_suffix: vprofile-otel-db
             context: ./
             setup-qemu: true
 
