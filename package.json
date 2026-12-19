@@ -1,0 +1,19 @@
+{
+  "name": "vprofile-otel",
+  "version": "1.0.0",
+  "description": "- JDK 11 - Maven 3 - MySQL 8",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@github.com-sadamaltoubasi:sadamaltoubasi/vprofile-otel.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "markdownlint-cli": "^0.50.1"
+  }
+}
