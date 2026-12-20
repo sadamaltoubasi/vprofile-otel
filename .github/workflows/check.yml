@@ -83,6 +83,33 @@ jobs:
       - name: Run yamllint
         run: yamllint . -f github --strict
 
+  misspell:
+    name: Misspell
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build misspell
+        run: |
+          mkdir -p ./internal/tools/bin
+          cd ./internal/tools
+          go build -o ./bin/misspell github.com/client9/misspell/cmd/misspell
+
+      - name: Run misspell
+        run: |
+          ALL_DOCS=$(find . -type f -name '*.md' \
+            -not -path './.github/*' \
+            -not -path '*/node_modules/*' \
+            -not -path '*/_build/*' \
+            -not -path '*/deps/*' \
+            -not -path '*/Pods/*' \
+            -not -path '*/.expo/*' | sort)
+
+          ./internal/tools/bin/misspell -error $ALL_DOCS
+
   build-test:
     name: Build test
     needs:
