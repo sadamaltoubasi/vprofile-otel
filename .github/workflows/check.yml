@@ -128,6 +128,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-lychee-
 
+      - name: Install lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8
+        with:
+          args: --version
+          fail: true
+
       - name: Run lychee
         run: |
           lychee --config .lychee.toml --cache --max-cache-age 3d --cache-exclude-status 300..=599 .
