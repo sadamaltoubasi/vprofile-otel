@@ -6,10 +6,10 @@ spec:
   ports:
   - name: rmqp
     port: 5672
-    targetPort: rmqp-port    # توجيه صحيح لمنفذ البيانات
+    targetPort: rmqp-port    # AMQP target port
   - name: management
     port: 15672
-    targetPort: http-port    # توجيه صحيح لمنفذ الإدارة
+    targetPort: http-port    # management target port
   selector:
     app: vpromq01
   type: ClusterIP

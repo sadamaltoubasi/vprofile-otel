@@ -14,12 +14,12 @@ spec:
     spec:
       containers:
       - name: vpromq01
-        image: rabbitmq:3-management  # مهم جداً: استخدم نسخة management لتفعيل الواجهة
+        image: rabbitmq:3-management  # management image enables the web UI
         ports:
         - name: rmqp-port
-          containerPort: 5672        # منفذ البيانات الأساسي
+          containerPort: 5672        # AMQP port
         - name: http-port
-          containerPort: 15672       # منفذ واجهة الإدارة
+          containerPort: 15672       # management UI port
         env:
 #        - name: RABBITMQ_DEFAULT_PASS
 #          valueFrom:
