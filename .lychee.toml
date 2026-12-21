@@ -22,5 +22,7 @@ exclude = [
 
 exclude_path = [
   "CHANGELOG\\.md",
+  "src/main/webapp/resources/css/bootstrap\\.min\\.css",
+  "./blackbox.yml",
 ]
 
