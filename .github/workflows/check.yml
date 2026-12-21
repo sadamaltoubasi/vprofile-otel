@@ -156,6 +156,34 @@ jobs:
       - name: Run sanitycheck.py
         run: python3 ./internal/tools/sanitycheck.py
 
+  checklicense:
+    name: Check license
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: install checklicense
+        run: |
+          cd ./internal/tools && go build -o bin/addlicense github.com/google/addlicense
+      - name: Run checklicense
+        run: |
+          ./internal/tools/bin/addlicense \
+            -check \
+            -c "Sadam Altoubasi" \
+            -l apache \
+            -s=only \
+            -y "" \
+            -ignore "node_modules/**" \
+            -ignore "target/**" \
+            -ignore "**/vendor/**" \
+            -ignore "**/dist/**" \
+            -ignore "**/build/**" \
+            -ignore "internal/tools/bin/**" \
+            -ignore "helm/**" \
+            .
+  
   build-test:
     name: Build test
     needs:
