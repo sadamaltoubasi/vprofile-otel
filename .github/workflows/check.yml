@@ -110,6 +110,17 @@ jobs:
 
           ./internal/tools/bin/misspell -error $ALL_DOCS
 
+  sanity:
+    name: Sanity check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run sanitycheck.py
+        run: python3 ./internal/tools/sanitycheck.py
+
   checklinks:
     name: lychee
     runs-on: ubuntu-latest
