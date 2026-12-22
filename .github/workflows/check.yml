@@ -191,7 +191,12 @@ jobs:
     name: Build test
     needs:
       - build_images
+      - markdownlint
       - yamllint
+      - misspell
+      - checklinks
+      - sanity
+      - checklicense
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     steps:
