@@ -1,3 +1,8 @@
+/*
+ * Copyright Sadam Altoubasi
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package com.visualpathit.account.controllerTest;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

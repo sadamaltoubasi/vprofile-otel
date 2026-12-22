@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright Sadam Altoubasi
+ SPDX-License-Identifier: Apache-2.0
+-->
+
 <!DOCTYPE logback>
 <configuration>
 

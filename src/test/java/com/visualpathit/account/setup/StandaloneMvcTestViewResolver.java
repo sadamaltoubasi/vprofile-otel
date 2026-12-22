@@ -1,3 +1,8 @@
+/*
+ * Copyright Sadam Altoubasi
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package com.visualpathit.account.setup;
 
 import org.springframework.web.servlet.view.AbstractUrlBasedView;

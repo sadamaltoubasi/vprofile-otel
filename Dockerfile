@@ -1,3 +1,6 @@
+# Copyright Sadam Altoubasi
+# SPDX-License-Identifier: Apache-2.0
+
 FROM eclipse-temurin:17-jdk AS BUILD_IMAGE
 RUN apt update && apt install maven -y
 COPY ./ vprofile-project
