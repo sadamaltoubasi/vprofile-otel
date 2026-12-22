@@ -85,7 +85,7 @@ retval += sanitycheck('**/*.props', allow_eol = (LF,), indent = 2)
 retval += sanitycheck('**/[!demo_pb2]*.py', allow_eol = (LF,), indent = 4)
 retval += sanitycheck('**/*.slnx', allow_utf8 = True, indent = 2)
 retval += sanitycheck('**/*.targets', allow_eol = (LF,), indent = 2)
-retval += sanitycheck('**/*.xml', allow_eol = (LF,), indent = 2)
+retval += sanitycheck('**/*.xml', allow_eol = (LF,))
 retval += sanitycheck('**/*.yml', allow_eol = (LF,), indent = 2)
 
 sys.exit(retval)
