@@ -1,3 +1,6 @@
+# Copyright Sadam Altoubasi
+# SPDX-License-Identifier: Apache-2.0
+
 change_type: enhancement
 
 component: "observability"
