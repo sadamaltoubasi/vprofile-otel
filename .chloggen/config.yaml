@@ -1,0 +1,8 @@
+# chloggen configuration.
+summary_template: .chloggen/summary.tmpl
+
+change_logs:
+  default: CHANGELOG.md
+
+default_change_logs:
+  - default
